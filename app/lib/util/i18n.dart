@@ -2,8 +2,9 @@ import 'package:localsend_app/gen/strings.g.dart';
 
 Future<void> initI18n() async {
   // Register default plural resolver
+  // Russian needs the built-in resolver of slang to distinguish between one, few and many.
   for (final locale in AppLocale.values) {
-    if ([AppLocale.en, AppLocale.de].contains(locale)) {
+    if ([AppLocale.en, AppLocale.de, AppLocale.ru].contains(locale)) {
       continue;
     }
 

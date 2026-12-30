@@ -373,6 +373,16 @@ class Translations$apkPickerPage$en {
 
   /// en: '{n} Apps'
   String apps({required Object n}) => '${n} Apps';
+
+  /// en: 'Select Multiple Apps'
+  String get selectMultipleApps => 'Select Multiple Apps';
+
+  /// en: '(one) {Add {n} App} (other) {Add {n} Apps}'
+  String addApps({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(
+    n,
+    one: 'Add ${n} App',
+    other: 'Add ${n} Apps',
+  );
 }
 
 // Path: selectedFilesPage
@@ -615,6 +625,18 @@ class Translations$aboutPage$en {
 
   /// en: 'Translators'
   String get translators => 'Translators';
+
+  /// en: 'Homepage'
+  String get homepage => 'Homepage';
+
+  /// en: 'Source Code ({platform})'
+  String sourceCode({required Object platform}) => 'Source Code (${platform})';
+
+  /// en: 'License Notices'
+  String get licenseNotices => 'License Notices';
+
+  /// en: 'Debugging'
+  String get debugging => 'Debugging';
 }
 
 // Path: donationPage
