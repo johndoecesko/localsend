@@ -166,11 +166,25 @@ ThemeData _withFocusRing(ThemeData theme) {
   );
 }
 
-ColorScheme _determineColorScheme(ColorMode mode, Color customColor, Brightness brightness, DynamicColors? dynamicColors) {
-  final defaultColorScheme = ColorScheme.fromSeed(
-    seedColor: Colors.teal,
+ColorScheme _getBrandColorScheme(Brightness brightness) {
+  final dark = brightness == Brightness.dark;
+  return ColorScheme.fromSeed(
+    seedColor: const Color(0xFF075FFF),
     brightness: brightness,
+  ).copyWith(
+    primary: dark ? const Color(0xFFA6CAFF) : const Color(0xFF0054DA),
+    onPrimary: dark ? const Color(0xFF002B6A) : const Color(0xFFFFFFFF),
+    surface: dark ? const Color(0xFF0A1224) : const Color(0xFFF3F7FF),
+    onSurface: dark ? const Color(0xFFEDF5FF) : const Color(0xFF0B194D),
+    surfaceContainer: dark ? const Color(0xFF15233B) : const Color(0xFFFFFFFF),
+    onSurfaceVariant: dark ? const Color(0xFFB6C5DE) : const Color(0xFF465675),
+    outlineVariant: dark ? const Color(0xFF314462) : const Color(0xFFD8E3F7),
+    secondary: dark ? const Color(0xFF52E5ED) : const Color(0xFF006971),
   );
+}
+
+ColorScheme _determineColorScheme(ColorMode mode, Color customColor, Brightness brightness, DynamicColors? dynamicColors) {
+  final defaultColorScheme = _getBrandColorScheme(brightness);
 
   final colorScheme = switch (mode) {
     ColorMode.system => brightness == Brightness.light ? dynamicColors?.light : dynamicColors?.dark,

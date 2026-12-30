@@ -33,7 +33,7 @@ class AboutPage extends StatelessWidget {
           const SizedBox(height: 20),
           const LocalSendLogo(withText: true),
           Text(
-            '© ${DateTime.now().year} Tien Nam Do',
+            'Based on LocalSend\n© ${DateTime.now().year} Tien Nam Do',
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 10),

@@ -9,15 +9,11 @@ class LocalSendLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final logo = ColorFiltered(
-      colorFilter: ColorFilter.mode(
-        Theme.of(context).colorScheme.primary,
-        BlendMode.srcATop,
-      ),
-      child: Assets.img.logo512.image(
-        width: 200,
-        height: 200,
-      ),
+    // The logo has its own colors, with a lighter body for dark backgrounds.
+    final asset = Theme.of(context).brightness == Brightness.dark ? Assets.img.soykaDark : Assets.img.soykaLight;
+    final logo = asset.image(
+      width: 200,
+      height: 200,
     );
 
     if (withText) {

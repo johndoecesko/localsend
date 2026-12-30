@@ -23,7 +23,7 @@ if (flutterVersionName == null) {
 }
 
 // Name and application ID of this fork, shared with the Dart code (see lib/config/app_name.dart).
-def forkConfig = new groovy.json.JsonSlurper().parse(rootProject.file('../fork.json'))
+def forkConfig = new groovy.json.JsonSlurper().parse(rootProject.file('../fork.json'), 'UTF-8')
 
 android {
     namespace "org.localsend.localsend_app"
