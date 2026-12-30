@@ -84,6 +84,8 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
   @override
   late final _Translations$whatsNewPage$ru whatsNewPage = _Translations$whatsNewPage$ru._(_root);
   @override
+  late final _Translations$aliasGenerator$ru aliasGenerator = _Translations$aliasGenerator$ru._(_root);
+  @override
   late final _Translations$dialogs$ru dialogs = _Translations$dialogs$ru._(_root);
   @override
   late final _Translations$sanitization$ru sanitization = _Translations$sanitization$ru._(_root);
@@ -111,7 +113,7 @@ class _Translations$general$ru extends Translations$general$en {
   @override
   String get advanced => 'Подробнее';
   @override
-  String get cancel => 'Отменить';
+  String get cancel => 'Отмена';
   @override
   String get close => 'Закрыть';
   @override
@@ -155,7 +157,7 @@ class _Translations$general$ru extends Translations$general$en {
   @override
   String get quickSave => 'Быстрое сохранение';
   @override
-  String get quickSaveFromFavorites => 'Быстрое сохранение для "Избранных"';
+  String get quickSaveFromFavorites => 'Быстрое сохранение для избранных устройств';
   @override
   String get renamed => 'Переименовано';
   @override
@@ -165,7 +167,7 @@ class _Translations$general$ru extends Translations$general$en {
   @override
   String get settings => 'Настройки';
   @override
-  String get skipped => 'Отклонено';
+  String get skipped => 'Пропущено';
   @override
   String get start => 'Запустить';
   @override
@@ -229,7 +231,7 @@ class _Translations$sendTab$ru extends Translations$sendTab$en {
   @override
   String get help => 'Пожалуйста, убедитесь, что получатель находится в той же Wi-Fi сети, что и отправитель.';
   @override
-  String get placeItems => 'Добавьте файлы, чтобы поделиться.';
+  String get placeItems => 'Добавьте то, чем хотите поделиться.';
 }
 
 // Path: settingsTab
@@ -289,9 +291,9 @@ class _Translations$networkInterfacesPage$ru extends Translations$networkInterfa
   String get title => 'Сетевые интерфейсы';
   @override
   String get info =>
-      'По умолчанию, LocalSend использует все доступные сетевые интерфейсы. Вы можете исключить нежелательные сети здесь. Необходимо перезапустить сервер для применения изменений.';
+      'По умолчанию LocalSend использует все доступные сетевые интерфейсы. Здесь вы можете исключить нежелательные сети. Необходимо перезапустить сервер для применения изменений.';
   @override
-  String get preview => 'Предосмотр';
+  String get preview => 'Предпросмотр';
   @override
   String get whitelist => 'Белый список';
   @override
@@ -331,7 +333,17 @@ class _Translations$apkPickerPage$ru extends Translations$apkPickerPage$en {
   @override
   String get excludeAppsWithoutLaunchIntent => 'Исключить незапускаемые приложения';
   @override
-  String apps({required Object n}) => '${n} приложений';
+  String apps({required Object n}) => 'Приложений: ${n}';
+  @override
+  String get selectMultipleApps => 'Выбрать несколько';
+  @override
+  String addApps({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(
+    n,
+    one: 'Добавить ${n} приложение',
+    few: 'Добавить ${n} приложения',
+    many: 'Добавить ${n} приложений',
+    other: 'Добавить ${n} приложения',
+  );
 }
 
 // Path: selectedFilesPage
@@ -393,13 +405,15 @@ class _Translations$receivePage$ru extends Translations$receivePage$en {
   @override
   String subTitle({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(
     n,
-    one: 'хочет отправить вам файл',
-    other: 'хочет отправить вам ${n} файлы (-ов)',
+    one: 'хочет отправить вам ${n} файл',
+    few: 'хочет отправить вам ${n} файла',
+    many: 'хочет отправить вам ${n} файлов',
+    other: 'хочет отправить вам ${n} файла',
   );
   @override
-  String get subTitleMessage => 'отправил вам сообщение:';
+  String get subTitleMessage => 'отправляет вам сообщение:';
   @override
-  String get subTitleLink => 'отправил вам ссылку:';
+  String get subTitleLink => 'отправляет вам ссылку:';
   @override
   String get canceled => 'Отправитель отменил запрос на передачу файлов.';
 }
@@ -454,7 +468,7 @@ class _Translations$progressPage$ru extends Translations$progressPage$en {
   @override
   String get titleReceiving => 'Получение файлов';
   @override
-  String get savedToGallery => 'Сохранено в галереи';
+  String get savedToGallery => 'Сохранено в галерее';
   @override
   late final _Translations$progressPage$total$ru total = _Translations$progressPage$total$ru._(_root);
   @override
@@ -533,6 +547,14 @@ class _Translations$aboutPage$ru extends Translations$aboutPage$en {
   String get packagers => 'Сборщики';
   @override
   String get translators => 'Переводчики';
+  @override
+  String get homepage => 'Официальный сайт';
+  @override
+  String sourceCode({required Object platform}) => 'Исходный код (${platform})';
+  @override
+  String get licenseNotices => 'Лицензии компонентов';
+  @override
+  String get debugging => 'Отладка';
 }
 
 // Path: donationPage
@@ -577,6 +599,83 @@ class _Translations$whatsNewPage$ru extends Translations$whatsNewPage$en {
   String title({required Object version}) => 'Что нового в ${version}';
   @override
   late final _Translations$whatsNewPage$changes$ru changes = _Translations$whatsNewPage$changes$ru._(_root);
+}
+
+// Path: aliasGenerator
+class _Translations$aliasGenerator$ru extends Translations$aliasGenerator$en {
+  _Translations$aliasGenerator$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+  final TranslationsRu _root; // ignore: unused_field
+
+  // Translations
+  @override
+  List<String> get adjectives => [
+    'Быстрая',
+    'Большая',
+    'Важная',
+    'Веселая',
+    'Добрая',
+    'Дружная',
+    'Звездная',
+    'Крепкая',
+    'Красивая',
+    'Летняя',
+    'Ловкая',
+    'Лучшая',
+    'Милая',
+    'Мудрая',
+    'Мощная',
+    'Нежная',
+    'Отважная',
+    'Прекрасная',
+    'Радостная',
+    'Роскошная',
+    'Свежая',
+    'Сильная',
+    'Скромная',
+    'Славная',
+    'Сладкая',
+    'Смелая',
+    'Солнечная',
+    'Спелая',
+    'Спокойная',
+    'Тайная',
+    'Умная',
+    'Хитрая',
+    'Чистая',
+    'Чудесная',
+    'Щедрая',
+    'Энергичная',
+    'Яркая',
+  ];
+  @override
+  List<String> get fruits => [
+    'Брусника',
+    'Вишня',
+    'Голубика',
+    'Груша',
+    'Дыня',
+    'Ежевика',
+    'Земляника',
+    'Капуста',
+    'Клубника',
+    'Клюква',
+    'Кукуруза',
+    'Малина',
+    'Морковь',
+    'Папайя',
+    'Репа',
+    'Свекла',
+    'Слива',
+    'Смородина',
+    'Тыква',
+    'Фасоль',
+    'Хурма',
+    'Черешня',
+    'Черника',
+  ];
+  @override
+  String combination({required Object adjective, required Object fruit}) => '${adjective} ${fruit}';
 }
 
 // Path: dialogs
@@ -685,7 +784,7 @@ class _Translations$web$ru extends Translations$web$en {
   @override
   String get rejected => 'Отклонено';
   @override
-  String get files => 'Файлов';
+  String get files => 'Файлы';
   @override
   String get fileName => 'Имя файла';
   @override
@@ -796,7 +895,7 @@ class _Translations$sendTab$selection$ru extends Translations$sendTab$selection$
 
   // Translations
   @override
-  String get title => 'Выборка';
+  String get title => 'Выбранное';
   @override
   String files({required Object files}) => 'Файлов: ${files}';
   @override
@@ -873,9 +972,9 @@ class _Translations$settingsTab$general$ru extends Translations$settingsTab$gene
   @override
   String get minimizeToTray => 'Сворачивать в системный трей/строку меню при закрытии';
   @override
-  String get launchAtStartup => 'Автозагрузка';
+  String get launchAtStartup => 'Запускать при входе в систему';
   @override
-  String get launchMinimized => 'Скрытая автозагрузка';
+  String get launchMinimized => 'При автозапуске не показывать окно';
   @override
   String get showInContextMenu => 'Отображать LocalSend в контекстном меню';
   @override
@@ -911,7 +1010,7 @@ class _Translations$settingsTab$receive$ru extends Translations$settingsTab$rece
   @override
   String get saveToGallery => 'Сохранять медиафайлы в галерею';
   @override
-  String get saveToHistory => 'Сохранять историю';
+  String get saveToHistory => 'Сохранять в историю';
   @override
   String get verifyChecksums => 'Проверять контрольные суммы при получении файлов';
 }
@@ -959,19 +1058,19 @@ class _Translations$settingsTab$network$ru extends Translations$settingsTab$netw
   @override
   String get discoveryTimeout => 'Тайм-аут поиска';
   @override
-  String get useSystemName => 'Использовать системное имя';
+  String get useSystemName => 'Использовать имя системы';
   @override
-  String get generateRandomAlias => 'Сгенерировать случайный псевдоним';
+  String get generateRandomAlias => 'Сгенерировать случайный имя';
   @override
   String portWarning({required Object defaultPort}) =>
-      'Другие устройства могут вас не найти, поскольку вы используете другой, собственный порт. (default: ${defaultPort})';
+      'Другие устройства могут вас не найти, поскольку вы используете нестандартный порт. (по умолчанию: ${defaultPort})';
   @override
   String get encryption => 'Шифрование';
   @override
-  String get multicastGroup => 'Адрес мультивещание';
+  String get multicastGroup => 'Адрес мультивещания';
   @override
   String multicastGroupWarning({required Object defaultMulticast}) =>
-      'Другие устройства могут вас не найти, поскольку вы используете другой, собственный адрес мультивещания. (default: ${defaultMulticast})';
+      'Другие устройства могут вас не найти, поскольку вы используете нестандартный адрес мультивещания. (по умолчанию: ${defaultMulticast})';
 }
 
 // Path: settingsTab.other
@@ -1021,7 +1120,7 @@ class _Translations$troubleshootPage$noDiscovery$ru extends Translations$trouble
   String get symptom => 'Это устройство не может найти другие устройства.';
   @override
   String get solution =>
-      'Пожалуйста, убедитесь, что оба устройства находятся в одной Wi-Fi сети и имеют одинаковую конфигурацию (порт, адрес мультивещания, шифрование). Вы можете попробовать ввести IP-адрес целевого устройства вручную. Если это сработает, подумайте о том, чтобы добавить это устройство в избранное, чтобы его можно было автоматически находить в будущем.';
+      'Пожалуйста, убедитесь, что все устройства находятся в одной Wi-Fi сети и имеют одинаковую конфигурацию (порт, адрес мультивещания, шифрование). Вы можете попробовать ввести IP-адрес целевого устройства вручную. Если это сработает, подумайте о том, чтобы добавить это устройство в избранное, чтобы его можно было автоматически находить в будущем.';
 }
 
 // Path: troubleshootPage.noConnection
@@ -1035,7 +1134,7 @@ class _Translations$troubleshootPage$noConnection$ru extends Translations$troubl
   String get symptom => 'Оба устройства не могут найти друг друга и не могут обмениваться файлами.';
   @override
   String get solution =>
-      'Проблема существует с обеих сторон? Итак, вам нужно убедиться, что оба устройства находятся в одной Wi-Fi сети и имеют одинаковую конфигурацию (порт, адрес мультивещания, шифрование). Сеть Wi-Fi может не разрешать обмен (передачу) между участниками. В этом случае, вам необходимо включить эту опцию на своем маршрутизаторе.';
+      'Проблема существует с обеих сторон? Если да, убедитесь, что оба устройства находятся в одной Wi-Fi сети и имеют одинаковую конфигурацию (порт, адрес мультивещания, шифрование). Сеть Wi-Fi может не разрешать обмен данными между устройствами из-за изоляции точки доступа (AP Isolation). В этом случае эту опцию необходимо отключить на маршрутизаторе.';
 }
 
 // Path: receiveHistoryPage.entryActions
@@ -1131,7 +1230,7 @@ class _Translations$progressPage$total$ru extends Translations$progressPage$tota
   @override
   String size({required Object curr, required Object n}) => 'Размер: ${curr} / ${n}';
   @override
-  String speed({required Object speed}) => 'Скорость: ${speed}/s';
+  String speed({required Object speed}) => 'Скорость: ${speed}/с';
 }
 
 // Path: progressPage.remainingTime
@@ -1177,7 +1276,7 @@ class _Translations$dialogs$addFile$ru extends Translations$dialogs$addFile$en {
 
   // Translations
   @override
-  String get title => 'Добавить в выборку';
+  String get title => 'Добавить к выбранному';
   @override
   String get content => 'Что вы хотите добавить?';
 }
@@ -1220,9 +1319,9 @@ class _Translations$dialogs$cancelSession$ru extends Translations$dialogs$cancel
 
   // Translations
   @override
-  String get title => 'Отменить отправку файлов';
+  String get title => 'Отменить передачу файлов';
   @override
-  String get content => 'Вы действительно хотите отменить отправку файлов?';
+  String get content => 'Вы действительно хотите отменить передачу файлов?';
 }
 
 // Path: dialogs.cannotOpenFile
@@ -1248,7 +1347,7 @@ class _Translations$dialogs$encryptionDisabledNotice$ru extends Translations$dia
   @override
   String get title => 'Шифрование отключено';
   @override
-  String get content => 'Связь теперь происходит по незашифрованному HTTP протоколу. Чтобы использовать протокол HTTPS, снова включите шифрование.';
+  String get content => 'Связь теперь происходит по незашифрованному протоколу HTTP. Чтобы использовать протокол HTTPS, снова включите шифрование.';
 }
 
 // Path: dialogs.errorDialog
@@ -1285,9 +1384,9 @@ class _Translations$dialogs$favoriteDeleteDialog$ru extends Translations$dialogs
 
   // Translations
   @override
-  String get title => 'Удалить из избранных';
+  String get title => 'Удалить из избранного';
   @override
-  String content({required Object name}) => 'Вы действительно хотите удалить из избранных "${name}"?';
+  String content({required Object name}) => 'Вы действительно хотите удалить "${name}" из избранного?';
 }
 
 // Path: dialogs.favoriteEditDialog
@@ -1457,7 +1556,7 @@ class _Translations$dialogs$quickActions$ru extends Translations$dialogs$quickAc
   @override
   String get sortBeforeCount => 'Отсортировать по алфавиту (А-Я)';
   @override
-  String get random => 'Случайно';
+  String get random => 'Случайные имена';
 }
 
 // Path: dialogs.quickSaveNotice
@@ -1510,9 +1609,9 @@ class _Translations$dialogs$sendModeHelp$ru extends Translations$dialogs$sendMod
   @override
   String get title => 'Режимы отправки';
   @override
-  String get single => 'Отправляет файлы одному получателю. Выборка будет очищена после завершения передачи файлов.';
+  String get single => 'Отправляет файлы одному получателю. Список выбранного будет очищен после завершения передачи файлов.';
   @override
-  String get multiple => 'Отправляет файлы нескольким получателям. Выборка не будет очищена после завершения передачи файлов.';
+  String get multiple => 'Отправляет файлы нескольким получателям. Список выбранного не будет очищен после завершения передачи файлов.';
   @override
   String get link => 'Получатели, у которых не установлен LocalSend, могут загрузить выбранные файлы, открыв ссылку в своем браузере.';
 }
@@ -1579,7 +1678,7 @@ class _Translations$settingsTab$network$networkOptions$ru extends Translations$s
   @override
   String get all => 'Все';
   @override
-  String get filtered => 'Фильтровано';
+  String get filtered => 'С фильтром';
 }
 
 // Path: progressPage.total.title
@@ -1590,7 +1689,7 @@ class _Translations$progressPage$total$title$ru extends Translations$progressPag
 
   // Translations
   @override
-  String sending({required Object time}) => 'Общее время передачи (${time})';
+  String sending({required Object time}) => 'Общий прогресс (${time})';
   @override
   String get finishedError => 'Завершено с ошибкой';
   @override

@@ -205,7 +205,12 @@
     "title": "Apps (APK)",
     "excludeSystemApps": "Exclude system apps",
     "excludeAppsWithoutLaunchIntent": "Exclude non-launchable apps",
-    "apps": "{n} Apps"
+    "apps": "{n} Apps",
+    "selectMultipleApps": "Select Multiple Apps",
+    "addApps": {
+      "one": "Add {n} App",
+      "other": "Add {n} Apps"
+    }
   },
   "selectedFilesPage": {
     "deleteAll": "Delete all"
@@ -323,7 +328,11 @@
     "author": "Author",
     "contributors": "Contributors",
     "packagers": "Packagers",
-    "translators": "Translators"
+    "translators": "Translators",
+    "homepage": "Homepage",
+    "sourceCode": "Source Code ({platform})",
+    "licenseNotices": "License Notices",
+    "debugging": "Debugging"
   },
   "donationPage": {
     "title": "Donate",
