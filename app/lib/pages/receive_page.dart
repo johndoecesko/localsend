@@ -17,6 +17,7 @@ import 'package:localsend_app/util/native/platform_check.dart';
 import 'package:localsend_app/util/native/taskbar_helper.dart';
 import 'package:localsend_app/util/ui/snackbar.dart';
 import 'package:localsend_app/widget/device_bage.dart';
+import 'package:localsend_app/widget/dialogs/message_input_dialog.dart';
 import 'package:localsend_app/widget/responsive_list_view.dart';
 import 'package:localsend_isolates/model/device.dart';
 import 'package:localsend_isolates/model/dto/file_dto.dart';
@@ -39,6 +40,13 @@ class ReceivePageVm {
   final void Function() onDecline;
   final void Function() onClose;
 
+  /// Sends a text back to the sender of the [message].
+  /// Null if the sender cannot be reached, e.g. a browser.
+  final void Function(String text)? onReply;
+
+  /// The [message] has already been handled and is only viewed again.
+  final bool fromHistory;
+
   ReceivePageVm({
     required this.status,
     required this.sender,
@@ -48,6 +56,8 @@ class ReceivePageVm {
     required this.onAccept,
     required this.onDecline,
     required this.onClose,
+    this.onReply,
+    this.fromHistory = false,
   }) : isLink = message != null && !message.trim().contains(RegExp(r'\s')) && (Uri.tryParse(message.trim())?.isAbsolute ?? false);
 }
 
@@ -238,7 +248,7 @@ class _ReceivePageState extends State<ReceivePage> with Refena {
                                                         context.showSnackBar(t.general.copiedToClipboard);
                                                       }
                                                       vm.onAccept();
-                                                      context.global.dispatch(NavigateAction.popUntil<WebSharePage>());
+                                                      context.pop();
                                                     },
                                                     icon: Icon(Icons.copy),
                                                     label: Text(t.general.copy),
@@ -253,7 +263,7 @@ class _ReceivePageState extends State<ReceivePage> with Refena {
                                                         // ignore: discarded_futures
                                                         launchUrl(Uri.parse(vm.message!), mode: LaunchMode.externalApplication);
                                                         vm.onAccept();
-                                                        context.global.dispatch(NavigateAction.popUntil<WebSharePage>());
+                                                        context.pop();
                                                       },
                                                       icon: Icon(Icons.open_in_new),
                                                       label: Text(t.general.open),
@@ -322,18 +332,57 @@ class _Actions extends StatelessWidget {
     final colorMode = context.watch(settingsProvider.select((state) => state.colorMode));
 
     if (vm.message != null) {
-      return Center(
-        child: TextButton.icon(
-          style: TextButton.styleFrom(
-            foregroundColor: Theme.of(context).colorScheme.onSurface,
+      // Only pop this page: more messages may be open below.
+      void accept() {
+        vm.onAccept();
+        context.pop();
+      }
+
+      if (vm.fromHistory) {
+        return Center(
+          child: TextButton.icon(
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.onSurface,
+            ),
+            onPressed: accept,
+            icon: const Icon(Icons.close),
+            label: Text(t.general.close),
           ),
-          onPressed: () {
-            vm.onAccept();
-            context.global.dispatch(NavigateAction.popUntil<WebSharePage>());
-          },
-          icon: const Icon(Icons.close),
-          label: Text(t.general.close),
-        ),
+        );
+      }
+
+      final onReply = vm.onReply;
+      return Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 20,
+        runSpacing: 10,
+        children: [
+          if (onReply != null)
+            ElevatedButton.icon(
+              onPressed: () async {
+                final text = await showDialog<String>(
+                  context: context,
+                  builder: (_) => const MessageInputDialog(),
+                );
+                if (text == null || text.trim().isEmpty || !context.mounted) {
+                  return;
+                }
+                accept();
+                onReply(text);
+              },
+              icon: const Icon(Icons.reply),
+              label: Text(t.general.reply),
+            ),
+          ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              foregroundColor: Theme.of(context).colorScheme.onPrimary,
+            ),
+            onPressed: accept,
+            icon: const Icon(Icons.check_circle),
+            label: Text(t.general.accept),
+          ),
+        ],
       );
     }
 

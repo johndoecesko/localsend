@@ -31,6 +31,22 @@ class SelectedSendingFilesNotifier extends ReduxNotifier<List<CrossFile>> {
   List<CrossFile> init() => [];
 }
 
+/// Creates the in-memory text file that represents a message.
+CrossFile createMessageFile(String message) {
+  final List<int> bytes = utf8.encode(message);
+  return CrossFile(
+    name: '${_uuid.v4()}.txt',
+    fileType: FileType.text,
+    size: bytes.length,
+    thumbnail: null,
+    asset: null,
+    path: null,
+    bytes: bytes,
+    lastModified: null,
+    lastAccessed: null,
+  );
+}
+
 /// Adds a message.
 class AddMessageAction extends ReduxAction<SelectedSendingFilesNotifier, List<CrossFile>> {
   final String message;
@@ -43,18 +59,7 @@ class AddMessageAction extends ReduxAction<SelectedSendingFilesNotifier, List<Cr
 
   @override
   List<CrossFile> reduce() {
-    final List<int> bytes = utf8.encode(message);
-    final file = CrossFile(
-      name: '${_uuid.v4()}.txt',
-      fileType: FileType.text,
-      size: bytes.length,
-      thumbnail: null,
-      asset: null,
-      path: null,
-      bytes: bytes,
-      lastModified: null,
-      lastAccessed: null,
-    );
+    final file = createMessageFile(message);
 
     return List.unmodifiable(
       [

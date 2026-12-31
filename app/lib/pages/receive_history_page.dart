@@ -159,6 +159,7 @@ class ReceiveHistoryPage extends StatelessWidget {
                                 onAccept: () {},
                                 onDecline: () {},
                                 onClose: () {},
+                                fromHistory: true,
                               );
                             });
 

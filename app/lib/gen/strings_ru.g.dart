@@ -161,6 +161,8 @@ class _Translations$general$ru extends Translations$general$en {
   @override
   String get renamed => 'Переименовано';
   @override
+  String get reply => 'Ответить';
+  @override
   String get reset => 'Отменить изменения';
   @override
   String get restart => 'Перезапустить';

@@ -14,6 +14,7 @@ import 'package:localsend_isolates/model/file_type.dart';
 import 'package:localsend_isolates/model/session_status.dart';
 import 'package:mockito/mockito.dart';
 import 'package:refena_flutter/refena_flutter.dart';
+import 'package:routerino/routerino.dart';
 
 import '../mocks.mocks.dart';
 
@@ -160,5 +161,92 @@ void main() {
 
     await press(tester, LogicalKeyboardKey.select);
     expect(accepted, 0);
+  });
+
+  Future<List<String>> pumpMessagePage(WidgetTester tester, {bool canReply = true, bool fromHistory = false}) async {
+    final persistence = MockPersistenceService();
+    when(persistence.getFavorites()).thenReturn([]);
+    final replies = <String>[];
+
+    await tester.pumpWidget(
+      RefenaScope(
+        overrides: [
+          persistenceProvider.overrideWithValue(persistence),
+          settingsProvider.overrideWithNotifier((_) => _TestSettingsService(persistence)),
+        ],
+        child: MaterialApp(
+          navigatorKey: Routerino.navigatorKey,
+          home: const Text('home'),
+        ),
+      ),
+    );
+    Routerino.context
+        .pushImmediately(
+          () => ReceivePage(
+            ViewProvider(
+              (_) => ReceivePageVm(
+                status: SessionStatus.waiting,
+                sender: _sender,
+                showSenderInfo: true,
+                files: const [_file],
+                message: 'Hello',
+                onAccept: () => accepted++,
+                onDecline: () {},
+                onClose: () {},
+                onReply: canReply ? replies.add : null,
+                fromHistory: fromHistory,
+              ),
+            ),
+          ),
+        )
+        .ignore();
+    await tester.pumpAndSettle();
+    expect(find.text('Hello'), findsOneWidget);
+    return replies;
+  }
+
+  testWidgets('Accept closes a message', (tester) async {
+    await pumpMessagePage(tester);
+    await tester.tap(find.text(t.general.accept));
+    await tester.pumpAndSettle();
+    expect(accepted, 1);
+    expect(find.text('home'), findsOneWidget);
+  });
+
+  testWidgets('Reply sends the typed text and closes the message', (tester) async {
+    final replies = await pumpMessagePage(tester);
+    await tester.tap(find.text(t.general.reply));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'Hi back');
+    await tester.tap(find.text(t.general.confirm));
+    await tester.pumpAndSettle();
+    expect(replies, ['Hi back']);
+    expect(find.text('home'), findsOneWidget);
+  });
+
+  testWidgets('Canceling or leaving the reply empty keeps the message open', (tester) async {
+    final replies = await pumpMessagePage(tester);
+    for (final button in [t.general.cancel, t.general.confirm]) {
+      await tester.tap(find.text(t.general.reply));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(button));
+      await tester.pumpAndSettle();
+      expect(replies, isEmpty);
+      expect(find.text('Hello'), findsOneWidget);
+    }
+  });
+
+  testWidgets('A sender without a server cannot be replied to', (tester) async {
+    await pumpMessagePage(tester, canReply: false);
+    expect(find.text(t.general.reply), findsNothing);
+    expect(find.text(t.general.accept), findsOneWidget);
+  });
+
+  testWidgets('A message from the history can only be closed', (tester) async {
+    await pumpMessagePage(tester, canReply: false, fromHistory: true);
+    expect(find.text(t.general.accept), findsNothing);
+    await tester.tap(find.text(t.general.close));
+    await tester.pumpAndSettle();
+    expect(find.text('home'), findsOneWidget);
   });
 }

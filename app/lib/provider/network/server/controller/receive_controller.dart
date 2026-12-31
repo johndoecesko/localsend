@@ -161,24 +161,11 @@ class ReceiveController {
       await showFromTray();
     }
 
-    final message = server.getState().session?.message;
-    if (message != null) {
-      // Message already received
-      await server.ref
-          .redux(receiveHistoryProvider)
-          .dispatchAsync(
-            AddHistoryEntryAction(
-              entryId: const Uuid().v4(),
-              fileName: message,
-              fileType: FileType.text,
-              path: null,
-              savedToGallery: false,
-              isMessage: true,
-              fileSize: utf8.encode(message).length,
-              senderAlias: server.getState().session!.senderAlias,
-              timestamp: DateTime.now().toUtc(),
-            ),
-          );
+    final session = server.getStateOrNull()?.session;
+    final message = session?.message;
+    if (session != null && session.sessionId == sessionId && message != null) {
+      await _showMessage(session, message);
+      return;
     }
 
     final receiveProvider = ViewProvider((ref) {
@@ -191,14 +178,8 @@ class ReceiveController {
         // An anonymous sender (empty fingerprint) has nothing to verify.
         showSenderInfo: session == null || session.sender.fingerprint.isNotEmpty,
         files: session?.files.values.map((f) => f.file).toList() ?? [],
-        message: message,
+        message: null,
         onAccept: () async {
-          if (message != null) {
-            // accept nothing
-            await ref.notifier(serverProvider).acceptFileRequest({});
-            return;
-          }
-
           final sessionId = ref.read(serverProvider)?.session?.sessionId;
           if (sessionId == null) {
             return;
@@ -233,6 +214,57 @@ class ReceiveController {
 
     // ignore: use_build_context_synchronously, unawaited_futures
     Routerino.context.push(() => ReceivePage(receiveProvider));
+  }
+
+  /// Shows a received text message.
+  /// The text is part of the request, so the sender is answered right away
+  /// instead of waiting until the user closes the page.
+  Future<void> _showMessage(ReceiveSessionState session, String message) async {
+    // An anonymous sender (empty fingerprint) has nothing to verify and no server to reply to.
+    final identified = session.sender.fingerprint.isNotEmpty;
+
+    // The session is closed below, so the page must not depend on it:
+    // by the time the user reacts, the server may be handling another request.
+    final messageProvider = ViewProvider(
+      (ref) => ReceivePageVm(
+        status: SessionStatus.waiting,
+        sender: session.sender,
+        showSenderInfo: identified,
+        files: session.files.values.map((f) => f.file).toList(),
+        message: message,
+        onAccept: () {},
+        onDecline: () {},
+        onClose: () {},
+        onReply: identified ? (text) => unawaited(server.ref.notifier(sendProvider).sendReply(target: session.sender, message: text)) : null,
+      ),
+    );
+
+    // ignore: use_build_context_synchronously, unawaited_futures
+    Routerino.context.push(() => ReceivePage(messageProvider));
+
+    if (session.status == SessionStatus.waiting) {
+      // accept nothing
+      await acceptFileRequest({});
+    } else {
+      // The sender canceled in the meantime.
+      closeSession();
+    }
+
+    await server.ref
+        .redux(receiveHistoryProvider)
+        .dispatchAsync(
+          AddHistoryEntryAction(
+            entryId: const Uuid().v4(),
+            fileName: message,
+            fileType: FileType.text,
+            path: null,
+            savedToGallery: false,
+            isMessage: true,
+            fileSize: utf8.encode(message).length,
+            senderAlias: session.senderAlias,
+            timestamp: DateTime.now().toUtc(),
+          ),
+        );
   }
 
   /// An accepted file started being uploaded.

@@ -167,6 +167,9 @@ class Translations$general$en {
   /// en: 'Renamed'
   String get renamed => 'Renamed';
 
+  /// en: 'Reply'
+  String get reply => 'Reply';
+
   /// en: 'Undo changes'
   String get reset => 'Undo changes';
 

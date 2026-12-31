@@ -59,6 +59,10 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
   /// Session ID -> Cancel token
   final _prepareUploadCancelTokens = <String, rust_cancel.RsCancellationToken>{};
 
+  /// Sessions whose files are not the user's selection on the send tab,
+  /// so finishing them must not clear that selection.
+  final _replySessions = <String>{};
+
   @override
   Map<String, SendSessionState> init() {
     return {};
@@ -82,6 +86,12 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     }).toString();
   }
 
+  /// Sends [message] back to the device a message was received from.
+  /// The files selected on the send tab are left untouched.
+  Future<void> sendReply({required Device target, required String message}) {
+    return startSession(target: target, files: [createMessageFile(message)], background: false, isReply: true);
+  }
+
   /// Starts a session.
   /// If [background] is true, then the session closes itself on success and no pages will be open
   /// If [background] is false, then this method will open pages by itself and waits for user input to close the session.
@@ -89,11 +99,15 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     required Device target,
     required List<CrossFile> files,
     required bool background,
+    bool isReply = false,
   }) async {
     // Pinned to the device the user picked, so the request is not sent at all
     // if someone else answers on that address.
     final client = ref.read(httpProvider).pinnedTo(target.fingerprint);
     final sessionId = _uuid.v4();
+    if (isReply) {
+      _replySessions.add(sessionId);
+    }
     final createChecksums = ref.read(settingsProvider).createChecksums;
 
     // The ids are assigned upfront, so the checksums calculated below
@@ -845,7 +859,8 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     _hashCancelTokens.remove(sessionId)?.cancel();
     _prepareUploadCancelTokens.remove(sessionId)?.cancel();
     state = state.removeSession(ref, sessionId);
-    if (sessionState.status == SessionStatus.finished && ref.read(settingsProvider).sendMode == SendMode.single) {
+    final isReply = _replySessions.remove(sessionId);
+    if (!isReply && sessionState.status == SessionStatus.finished && ref.read(settingsProvider).sendMode == SendMode.single) {
       // clear selected files
       ref.redux(selectedSendingFilesProvider).dispatch(ClearSelectionAction());
     }
@@ -863,6 +878,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
       cancelToken.cancel();
     }
     _prepareUploadCancelTokens.clear();
+    _replySessions.clear();
     state = {};
     ref.notifier(fileTransferProvider).removeAllSessions();
   }
